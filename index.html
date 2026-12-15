@@ -282,6 +282,18 @@
       border: 2px solid #7cb342;
     }
 
+    .outbreak-banner {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #ffebee;
+      border: 1.5px solid #ef5350;
+      color: #b71c1c;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
     .cattle-profile-photo-box {
       display: flex;
       align-items: center;
@@ -802,14 +814,13 @@
     <div class="header-top">
       <div>
         <h1>Cattle Care &amp; Health Management</h1>
-        <p>Green Pasture Herd System &bull; Recent Data Only on Top &bull; Ask Before Opening Any History</p>
+        <p>Green Pasture Herd System &bull; Vaccination, Outbreak Alert &amp; Officer Summary</p>
       </div>
       <button type="button" class="sound-toggle-btn" id="toggle-sound-btn">Magic Sound: ON</button>
     </div>
   </header>
 
   <main>
-    <!-- Top Built-in Farming Hero Banner -->
     <div class="farm-hero">
       <svg class="farm-hero-scene" viewBox="0 0 1000 225" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
         <defs>
@@ -847,11 +858,33 @@
       <div class="farm-hero-overlay">
         <span class="farm-hero-badge">Green Grass &bull; Healthy Herd</span>
         <h2>Smart Pasture &amp; Cattle Health Desk</h2>
-        <p>Recent entries show on top right away — full history for Cattle, Medical, Sensor, Location &amp; Hospitals stays hidden until you choose Yes.</p>
+        <p>Same Cattle ID history across devices, vaccination records, outbreak fever watch, and veterinary officer summary.</p>
       </div>
     </div>
 
-    <!-- Herd Gallery & Shared Cloud Sync -->
+    <!-- Veterinary Officer Summary View -->
+    <section id="officer-summary-section">
+      <h2>Veterinary Officer Summary View (ಹಿಂಡು &amp; ಅಲರ್ಟ್ ಸಾರಾಂಶ)</h2>
+      <div class="sensor-grid" id="officer-summary-cards">
+        <div class="sensor-card">
+          <strong>Total Tracked Cattle IDs</strong>
+          <div class="sensor-value" id="sum-total-cattle">0</div>
+          <small>Unique animals recorded</small>
+        </div>
+        <div class="sensor-card">
+          <strong>Medical &amp; Vaccination Logs</strong>
+          <div class="sensor-value" id="sum-total-med">0</div>
+          <small id="sum-vaccine-count">Vaccines recorded: 0</small>
+        </div>
+        <div class="sensor-card" id="sum-alert-card">
+          <strong>Fever / Outbreak Alerts</strong>
+          <div class="sensor-value" id="sum-alert-count">0</div>
+          <small id="sum-alert-list">No active high-fever alerts</small>
+        </div>
+      </div>
+      <div class="outbreak-banner" id="outbreak-alert-banner"></div>
+    </section>
+
     <div class="farm-showcase">
       <div class="farm-showcase-header">
         <h2>Herd Gallery — Cows, Buffaloes &amp; Green Pasture</h2>
@@ -951,17 +984,17 @@
       </div>
 
       <div class="cloud-box">
-        <strong>Shared Website Sync (Same Data for Everyone &amp; Every Device):</strong>
+        <strong>Shared Website Sync (Same Data on Mobile, Laptop &amp; Friends):</strong>
         <p style="margin:4px 0 8px; color:#2e4a32;">
-          Connect a JSONBin ID &amp; API Key once so anyone entering a Cattle ID sees and adds to the exact same permanent history.
+          Enter the same JSONBin ID &amp; API Key on Mobile and Laptop so every Cattle ID shows the exact same full history.
         </p>
         <div class="form-grid">
           <div>
-            <label for="cloud-bin-id">JSONBin ID (Optional):</label>
+            <label for="cloud-bin-id">JSONBin ID:</label>
             <input type="text" id="cloud-bin-id" placeholder="e.g., 675abc123def..." />
           </div>
           <div>
-            <label for="cloud-api-key">JSONBin Master/Access Key (Optional):</label>
+            <label for="cloud-api-key">JSONBin Master/Access Key:</label>
             <input type="password" id="cloud-api-key" placeholder="e.g., $2a$10$..." />
           </div>
         </div>
@@ -970,7 +1003,6 @@
       </div>
     </div>
 
-    <!-- 0. Owner WhatsApp Setup (Manual Final Send Only + Option for New Only vs Include Old History) -->
     <section id="owner-whatsapp-section">
       <h2>Owner WhatsApp Alert Setup (Send After Filling Data)</h2>
       <div class="form-grid">
@@ -1011,13 +1043,12 @@
       </div>
     </section>
 
-    <!-- 1. Data Entry (Permanent One-Time Photo per Cattle ID + Milk Yield) -->
     <section id="data-entry">
       <h2>1. Data Entry (Green Pasture Desk &bull; Permanent Cattle Photo &bull; Milk Yield)</h2>
       <form id="data-form">
         <div class="form-grid">
           <div>
-            <label for="cattle-id">Cattle ID (Recent data on top; asks before opening history):</label>
+            <label for="cattle-id">Cattle ID (Type ID on Mobile or Laptop to load full history):</label>
             <input type="text" id="cattle-id" placeholder="e.g., COW-101" required />
           </div>
           <div>
@@ -1055,7 +1086,7 @@
 
         <button type="submit" id="save-cattle-btn">Save Cattle Data Permanently</button>
         <button type="button" class="secondary" id="clear-data-btn">Reset Input Boxes Only</button>
-        <div class="saved-toast" id="cattle-saved-toast">Cattle data saved once for this page load! Refresh or reopen page to enter again.</div>
+        <div class="saved-toast" id="cattle-saved-toast">Cattle data saved &amp; synced to cloud!</div>
         <div class="warn-toast" id="cattle-dup-toast">Already saved once in this page session! Refresh or reopen the page to save a new entry.</div>
       </form>
 
@@ -1080,17 +1111,15 @@
       </div>
     </section>
 
-    <!-- 2. Medical History & Doctor Visit + Separate Animal Age (Enter Once, Edit Only When Needed) + Insurance Yes/No + Medicine / Route / Treatment + Calf Birth Record -->
     <section id="medical-history-section">
-      <h2>2. Medical History, Animal Age, Insurance Status, Medicine, Treatment &amp; Calf Birth Report</h2>
+      <h2>2. Medical History, Vaccination, Animal Age, Insurance, Treatment &amp; Calf Birth Report</h2>
       <div class="choice-box">
-        <p>Do you want to enter or view Medical History, Medicine, Treatment &amp; Doctor Visit details?</p>
+        <p>Do you want to enter or view Medical History, Vaccination, Medicine, Treatment &amp; Doctor Visit details?</p>
         <button type="button" id="med-yes-btn">Yes</button>
         <button type="button" class="secondary active-choice" id="med-no-btn">No</button>
       </div>
 
       <div id="medical-content">
-        <!-- Separate Animal Age Box inside Medical History (Saved Once, Hidden Until Edit Clicked) -->
         <div class="age-box" id="med-age-box">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
@@ -1116,7 +1145,6 @@
           <div class="saved-toast" id="age-saved-toast">Animal age saved for this Cattle ID!</div>
         </div>
 
-        <!-- Cattle Insurance Yes / No Box inside Medical Section -->
         <div class="ins-box" id="med-insurance-box">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
@@ -1162,7 +1190,7 @@
         <form id="medical-form">
           <div class="form-grid">
             <div>
-              <label for="med-cattle-id">Cattle ID (Patient — recent data on top; asks before opening history):</label>
+              <label for="med-cattle-id">Cattle ID (Patient — same ID shows full history across devices):</label>
               <input type="text" id="med-cattle-id" placeholder="e.g., COW-101" required />
             </div>
             <div>
@@ -1202,6 +1230,25 @@
             <div style="margin-top: 12px;">
               <label for="treatment-details">Treatment Given (ಏನು ಟ್ರೀಟ್ಮೆಂಟ್ ಕೊಟ್ಟಿದ್ದಾರೆ — Full Treatment &amp; Care Notes):</label>
               <textarea id="treatment-details" rows="3" placeholder="Write complete treatment steps, injections/tablets given, follow-up care, and special instructions..." required></textarea>
+            </div>
+          </div>
+
+          <!-- Vaccination Record Box -->
+          <div class="med-detail-panel" style="margin-top:14px;">
+            <p class="med-detail-title">Vaccination Record (ಲಸಿಕೆ ಹಾಕಿದ ವಿವರ &amp; ಮುಂದಿನ ದಿನಾಂಕ):</p>
+            <div class="form-grid">
+              <div>
+                <label for="vaccine-name">Vaccine Name (ಲಸಿಕೆಯ ಹೆಸರು):</label>
+                <input type="text" id="vaccine-name" placeholder="e.g., FMD / HS / BQ / Brucella" />
+              </div>
+              <div>
+                <label for="vaccine-date">Vaccinated Date (ಲಸಿಕೆ ಹಾಕಿದ ದಿನಾಂಕ):</label>
+                <input type="date" id="vaccine-date" />
+              </div>
+              <div>
+                <label for="next-vaccine-date">Next Due Date (ಮುಂದಿನ ಲಸಿಕೆ ದಿನಾಂಕ):</label>
+                <input type="date" id="next-vaccine-date" />
+              </div>
             </div>
           </div>
 
@@ -1251,9 +1298,9 @@
             </div>
           </div>
 
-          <button type="submit" id="save-medical-btn">Save Medical &amp; Calf Report Permanently</button>
+          <button type="submit" id="save-medical-btn">Save Medical, Vaccine &amp; Calf Report</button>
           <button type="button" class="secondary" id="clear-med-btn">Reset Input Boxes Only</button>
-          <div class="saved-toast" id="medical-saved-toast">Medical &amp; calf history saved once for this page load! Refresh or reopen page to enter again.</div>
+          <div class="saved-toast" id="medical-saved-toast">Medical, vaccination &amp; calf history saved &amp; synced to cloud!</div>
           <div class="warn-toast" id="medical-dup-toast">Already saved once in this page session! Refresh or reopen the page to save a new record.</div>
         </form>
 
@@ -1273,18 +1320,17 @@
         </div>
 
         <div class="record-list hidden-history-panel" id="med-history-panel">
-          <h3>Full Medical History &amp; Calf Reports ONLY for Cattle <span class="id-badge" id="active-med-badge">None</span></h3>
+          <h3>Full Medical History, Vaccination &amp; Calf Reports ONLY for Cattle <span class="id-badge" id="active-med-badge">None</span></h3>
           <div id="medical-records-container"></div>
         </div>
       </div>
     </section>
 
-    <!-- 3. Automatic Sensor Tracking + Recent Sensor Only + Ask Before Opening Sensor History -->
     <section id="sensor-tracking">
       <h2>3. Automatic Sensor Tracking &amp; Cattle Sensor History <span class="badge-live" id="sensor-badge">LIVE AUTO-STREAM ON</span></h2>
       <div class="sensor-header">
         <div>
-          <label for="sensor-cattle-select">Monitoring Cattle ID (Recent on top; asks before opening history):</label>
+          <label for="sensor-cattle-select">Monitoring Cattle ID (Same ID shows history across devices):</label>
           <input type="text" id="sensor-cattle-select" placeholder="e.g., COW-101" style="max-width: 220px;" />
         </div>
         <div>
@@ -1333,7 +1379,7 @@
           </div>
         </div>
         <button type="button" id="apply-sensor-btn">Save Sensor Reading Permanently</button>
-        <div class="saved-toast" id="sensor-saved-toast">Sensor reading saved once for this page load! Refresh or reopen page to enter again.</div>
+        <div class="saved-toast" id="sensor-saved-toast">Sensor reading saved &amp; synced to cloud!</div>
         <div class="warn-toast" id="sensor-dup-toast">Already saved once in this page session! Refresh or reopen the page to save a new reading.</div>
 
         <div class="recent-box" id="sensor-recent-box">
@@ -1353,7 +1399,6 @@
       </div>
     </section>
 
-    <!-- 4. Live Location Tracking + Recent Location Only + Ask Before Opening Location History + Current Weather -->
     <section id="location-tracking">
       <h2>4. Live Location Tracking, Location History &amp; Current Weather</h2>
       <p id="location-status">Track this device's GPS or paste GPS coordinates received from the mobile collar tracker.</p>
@@ -1394,7 +1439,6 @@
       </div>
     </section>
 
-    <!-- 5. Nearby Veterinary Hospitals + Recent Search Only + Ask Before Opening Hospital History -->
     <section id="nearest-hospital">
       <h2>5. Nearby Veterinary Hospitals &amp; Search History</h2>
       <p>Search veterinary hospitals near the set/live GPS location or enter a village/town/city name.</p>
@@ -1426,9 +1470,6 @@
   </main>
 
   <script>
-    // ==========================================
-    // MAGIC CLICK BURST, POP-IN REVEAL & CHIME
-    // ==========================================
     let magicSoundEnabled = true;
     const toggleSoundBtn = document.getElementById('toggle-sound-btn');
 
@@ -1522,12 +1563,11 @@
       }
     });
 
-    // ==========================================
-    // DATE & ID HELPERS
-    // ==========================================
     const todayISO = new Date().toISOString().split('T')[0];
     document.getElementById('entry-date').value = todayISO;
     document.getElementById('checkup-date').value = todayISO;
+    document.getElementById('vaccine-date').value = todayISO;
+    document.getElementById('next-vaccine-date').value = todayISO;
     document.getElementById('calf-birth-date').value = todayISO;
     document.getElementById('ins-valid-till').value = todayISO;
 
@@ -1545,9 +1585,6 @@
       return (val || '').trim().toUpperCase();
     }
 
-    // ==========================================
-    // PERMANENT STORE (NO DELETE EVER) + ONCE-PER-PAGE-LOAD GUARD
-    // ==========================================
     let cattlePhotoMap = JSON.parse(localStorage.getItem('cattlePhotoMap')) || {};
     let cattleRecords = JSON.parse(localStorage.getItem('cattleRecords')) || [];
     let medicalRecords = JSON.parse(localStorage.getItem('medicalRecords')) || [];
@@ -1597,20 +1634,107 @@
       const map = new Map();
       [...(incomingArr || []), ...(existingArr || [])].forEach(item => {
         const k = keyFn(item);
-        if (!map.has(k)) map.set(k, item);
+        if (k && !map.has(k)) map.set(k, item);
       });
       return Array.from(map.values());
+    }
+
+    function applyMergedRemoteData(remote) {
+      if (!remote || typeof remote !== 'object') return;
+      cattlePhotoMap = Object.assign({}, remote.cattlePhotoMap || {}, cattlePhotoMap);
+      cattleInsuranceMap = Object.assign({}, remote.cattleInsuranceMap || {}, cattleInsuranceMap);
+      cattleAgeMap = Object.assign({}, remote.cattleAgeMap || {}, cattleAgeMap);
+      cattleRecords = mergeUniqueByKey(cattleRecords, remote.cattleRecords, r => `${normalizeId(r.id)}|${r.date}|${r.milk}|${r.time}`);
+      medicalRecords = mergeUniqueByKey(medicalRecords, remote.medicalRecords, r => `${normalizeId(r.cattleId)}|${r.checkupDate}|${r.disease}|${r.savedAt}`);
+      sensorLogs = mergeUniqueByKey(sensorLogs, remote.sensorLogs, r => `${normalizeId(r.cattleId)}|${r.temp}|${r.water}|${r.time}`);
+      locationHistory = mergeUniqueByKey(locationHistory, remote.locationHistory, r => `${r.lat}|${r.lon}|${r.time}`);
+      hospitalHistory = mergeUniqueByKey(hospitalHistory, remote.hospitalHistory, h => `${h.label}|${h.time}`);
+      saveAllLocal();
+    }
+
+    // ==========================================
+    // OFFICER SUMMARY & OUTBREAK ALERT ENGINE
+    // ==========================================
+    function updateOfficerSummary() {
+      const uniqueIds = new Set();
+      cattleRecords.forEach(r => { if (normalizeId(r.id)) uniqueIds.add(normalizeId(r.id)); });
+      medicalRecords.forEach(r => { if (normalizeId(r.cattleId)) uniqueIds.add(normalizeId(r.cattleId)); });
+      sensorLogs.forEach(s => { if (normalizeId(s.cattleId)) uniqueIds.add(normalizeId(s.cattleId)); });
+
+      const vaccineEntries = medicalRecords.filter(m => m.vaccination && m.vaccination.vaccineName);
+      const highTempLogs = sensorLogs.filter(s => parseFloat(s.temp) > 39.5);
+      const alertIds = Array.from(new Set(highTempLogs.map(s => normalizeId(s.cattleId)).filter(Boolean)));
+
+      const totalCattleEl = document.getElementById('sum-total-cattle');
+      const totalMedEl = document.getElementById('sum-total-med');
+      const vaccineCountEl = document.getElementById('sum-vaccine-count');
+      const alertCountEl = document.getElementById('sum-alert-count');
+      const alertListEl = document.getElementById('sum-alert-list');
+      const alertCardEl = document.getElementById('sum-alert-card');
+      const bannerEl = document.getElementById('outbreak-alert-banner');
+
+      if (totalCattleEl) totalCattleEl.textContent = uniqueIds.size;
+      if (totalMedEl) totalMedEl.textContent = medicalRecords.length;
+      if (vaccineCountEl) vaccineCountEl.textContent = 'Vaccines recorded: ' + vaccineEntries.length;
+      if (alertCountEl) alertCountEl.textContent = highTempLogs.length;
+
+      if (alertCardEl && alertListEl && bannerEl) {
+        if (highTempLogs.length > 0) {
+          alertCardEl.classList.add('alert');
+          alertListEl.textContent = 'FEVER WATCH: ' + (alertIds.join(', ') || 'High Temp');
+          bannerEl.style.display = 'block';
+          bannerEl.innerHTML =
+            'OUTBREAK / HIGH-FEVER ALERT: ' + highTempLogs.length +
+            ' high temperature reading(s) (> 39.5 °C) detected for Cattle ID(s): <u>' +
+            (alertIds.join(', ') || 'Recorded Animal') +
+            '</u>. Isolate/observe early and consult veterinary officer.';
+        } else {
+          alertCardEl.classList.remove('alert');
+          alertListEl.textContent = 'No active high-fever alerts';
+          bannerEl.style.display = 'none';
+          bannerEl.innerHTML = '';
+        }
+      }
+    }
+
+    function refreshAllViewsAfterSync() {
+      syncPhotoPreviewForCattleId(cattleIdInput.value);
+      updateDataPreview();
+      renderRecentCattle();
+      if (showCattleHistory) renderCattleRecords();
+      syncAgeUIForCattleId(medCattleIdInput.value);
+      syncInsuranceUIForCattleId(medCattleIdInput.value);
+      updateMedicalPreview();
+      renderRecentMedical();
+      if (showMedHistory) renderMedicalRecords();
+      renderRecentSensor();
+      if (showSensorHistory) renderSensorLogs();
+      renderRecentLocation();
+      if (showLocationHistory) renderLocationHistory();
+      renderRecentHospital();
+      if (showHospitalHistory) renderHospitalHistory();
+      updateOfficerSummary();
+      refreshWaDraftOnly();
     }
 
     async function pushToCloud() {
       const binId = (cloudConfig.binId || '').trim();
       const apiKey = (cloudConfig.apiKey || '').trim();
       if (!binId || !apiKey) {
-        cloudStatusPill.textContent = 'Permanent Storage Active (No Delete)';
+        cloudStatusPill.textContent = 'Local Only (Add JSONBin ID & Key for Sync)';
         return;
       }
       try {
         cloudStatusPill.textContent = 'Syncing to Cloud...';
+
+        const getRes = await fetch('https://api.jsonbin.io/v3/b/' + encodeURIComponent(binId) + '/latest', {
+          headers: { 'X-Master-Key': apiKey }
+        });
+        if (getRes.ok) {
+          const getJson = await getRes.json();
+          applyMergedRemoteData(getJson.record || {});
+        }
+
         const payload = {
           cattlePhotoMap,
           cattleRecords,
@@ -1622,6 +1746,7 @@
           cattleAgeMap,
           updatedAt: new Date().toISOString()
         };
+
         const res = await fetch('https://api.jsonbin.io/v3/b/' + encodeURIComponent(binId), {
           method: 'PUT',
           headers: {
@@ -1631,65 +1756,39 @@
           body: JSON.stringify(payload)
         });
         if (res.ok) {
-          cloudStatusPill.textContent = 'Shared Cloud Synced (No Delete)';
+          cloudStatusPill.textContent = 'Shared Cloud Synced (Mobile & Laptop)';
+          refreshAllViewsAfterSync();
         } else {
-          cloudStatusPill.textContent = 'Permanent Saved (Check Cloud Key)';
+          cloudStatusPill.textContent = 'Cloud Save Error (' + res.status + ')';
         }
       } catch (err) {
-        cloudStatusPill.textContent = 'Permanent Saved (Offline)';
+        cloudStatusPill.textContent = 'Offline / Local Saved';
       }
     }
 
-    async function pullFromCloud(showAlert = false) {
+    async function pullFromCloud(showAlert = false, silentRefresh = false) {
       const binId = (cloudConfig.binId || '').trim();
       const apiKey = (cloudConfig.apiKey || '').trim();
       if (!binId || !apiKey) {
-        if (showAlert) alert('Enter JSONBin ID and Key to sync across users/devices.');
+        if (showAlert) alert('Enter the same JSONBin ID and Key on both Mobile and Laptop to sync history.');
         return;
       }
       try {
-        cloudStatusPill.textContent = 'Loading Shared History...';
+        if (!silentRefresh) cloudStatusPill.textContent = 'Loading Shared History...';
         const res = await fetch('https://api.jsonbin.io/v3/b/' + encodeURIComponent(binId) + '/latest', {
           headers: { 'X-Master-Key': apiKey }
         });
         if (!res.ok) {
-          cloudStatusPill.textContent = 'Cloud Read Error';
+          cloudStatusPill.textContent = 'Cloud Read Error (' + res.status + ')';
           if (showAlert) alert('Could not load from Cloud. Check Bin ID and Key.');
           return;
         }
         const json = await res.json();
-        const remote = json.record || {};
+        applyMergedRemoteData(json.record || {});
+        cloudStatusPill.textContent = 'Shared Cloud Synced (Mobile & Laptop)';
+        refreshAllViewsAfterSync();
 
-        cattlePhotoMap = Object.assign({}, remote.cattlePhotoMap || {}, cattlePhotoMap);
-        cattleInsuranceMap = Object.assign({}, remote.cattleInsuranceMap || {}, cattleInsuranceMap);
-        cattleAgeMap = Object.assign({}, remote.cattleAgeMap || {}, cattleAgeMap);
-        cattleRecords = mergeUniqueByKey(cattleRecords, remote.cattleRecords, r => `${normalizeId(r.id)}|${r.date}|${r.milk}|${r.time}`);
-        medicalRecords = mergeUniqueByKey(medicalRecords, remote.medicalRecords, r => `${normalizeId(r.cattleId)}|${r.checkupDate}|${r.disease}|${r.savedAt}`);
-        sensorLogs = mergeUniqueByKey(sensorLogs, remote.sensorLogs, r => `${normalizeId(r.cattleId)}|${r.temp}|${r.water}|${r.time}`);
-        locationHistory = mergeUniqueByKey(locationHistory, remote.locationHistory, r => `${r.lat}|${r.lon}|${r.time}`);
-        hospitalHistory = mergeUniqueByKey(hospitalHistory, remote.hospitalHistory, h => `${h.label}|${h.time}`);
-
-        saveAllLocal();
-        cloudStatusPill.textContent = 'Shared Cloud Synced (No Delete)';
-
-        syncPhotoPreviewForCattleId(cattleIdInput.value);
-        updateDataPreview();
-        renderRecentCattle();
-        if (showCattleHistory) renderCattleRecords();
-        syncAgeUIForCattleId(medCattleIdInput.value);
-        syncInsuranceUIForCattleId(medCattleIdInput.value);
-        updateMedicalPreview();
-        renderRecentMedical();
-        if (showMedHistory) renderMedicalRecords();
-        renderRecentSensor();
-        if (showSensorHistory) renderSensorLogs();
-        renderRecentLocation();
-        if (showLocationHistory) renderLocationHistory();
-        renderRecentHospital();
-        if (showHospitalHistory) renderHospitalHistory();
-        refreshWaDraftOnly();
-
-        if (showAlert) alert('Shared history refreshed for all users!');
+        if (showAlert) alert('Shared Cattle ID history refreshed from Cloud!');
       } catch (err) {
         cloudStatusPill.textContent = 'Offline / Local Mode';
         if (showAlert) alert('Network error while pulling cloud data.');
@@ -1702,20 +1801,16 @@
         apiKey: cloudApiKeyInput.value.trim()
       };
       localStorage.setItem('cloudConfig', JSON.stringify(cloudConfig));
-      await pullFromCloud(false);
+      await pullFromCloud(false, false);
       await pushToCloud();
-      alert('Shared Cloud settings saved!');
+      alert('Shared Cloud settings saved & synced!');
     });
 
     document.getElementById('pull-cloud-btn').addEventListener('click', function() {
-      pullFromCloud(true);
+      pullFromCloud(true, false);
     });
 
-    // ==========================================
-    // ONE-TIME PERMANENT PHOTO PER CATTLE ID STORE
-    // ==========================================
     let pendingPhotoDataUrl = null;
-
     const cattlePhotoInput = document.getElementById('cattle-photo-input');
     const cattleIdPhotoPreview = document.getElementById('cattle-id-photo-preview');
     const cattlePhotoStatus = document.getElementById('cattle-photo-status');
@@ -1730,16 +1825,16 @@
 
       if (pendingPhotoDataUrl) {
         cattleIdPhotoPreview.src = pendingPhotoDataUrl;
-        cattlePhotoStatus.innerHTML = '<strong>New Photo Selected for ' + idKey + ':</strong> Will save permanently when you click Save Cattle Data.';
+        cattlePhotoStatus.innerHTML = '<strong>New Photo Selected for ' + idKey + ':</strong> Will save when you click Save Cattle Data.';
         return;
       }
 
       if (cattlePhotoMap[idKey]) {
         cattleIdPhotoPreview.src = cattlePhotoMap[idKey];
-        cattlePhotoStatus.innerHTML = '<strong>Permanent Photo Loaded Automatically for ' + idKey + '</strong> (No need to upload again)';
+        cattlePhotoStatus.innerHTML = '<strong>Permanent Photo Loaded Automatically for ' + idKey + '</strong>';
       } else {
         cattleIdPhotoPreview.src = DEFAULT_NO_PHOTO_SVG;
-        cattlePhotoStatus.innerHTML = '<strong>No photo saved yet for ' + idKey + ':</strong> Upload once above to save permanently for this ID.';
+        cattlePhotoStatus.innerHTML = '<strong>No photo saved yet for ' + idKey + ':</strong> Upload once above to save for this ID.';
       }
     }
 
@@ -1758,9 +1853,6 @@
       reader.readAsDataURL(file);
     });
 
-    // ==========================================
-    // OWNER WHATSAPP SETUP
-    // ==========================================
     const ownerNameInput = document.getElementById('owner-name');
     const ownerPhoneInput = document.getElementById('owner-phone');
     const workerNameInput = document.getElementById('worker-name');
@@ -1851,7 +1943,7 @@
         ? medicalRecords.filter(r => normalizeId(r.cattleId) === targetId)
         : sessionNewMedical.filter(r => normalizeId(r.cattleId) === targetId);
 
-      lines.push('\n--- MEDICAL & CALF (' + targetId + (includeOld ? ' - All History' : ' - New Only') + ') ---');
+      lines.push('\n--- MEDICAL, VACCINE & CALF (' + targetId + (includeOld ? ' - All History' : ' - New Only') + ') ---');
       if (mSource.length === 0) {
         lines.push(includeOld ? 'No medical records found for ' + targetId + '.' : 'No new medical entry filled for ' + targetId + '.');
       } else {
@@ -1861,6 +1953,9 @@
             ' | Route/Dose: ' + m.howAdministered +
             ' | Treatment: ' + m.treatment +
             ' | Dr. ' + m.doctor + ' (' + m.hospital + ', ' + formatDisplayDate(m.checkupDate) + ')';
+          if (m.vaccination && m.vaccination.vaccineName) {
+            mLine += ' | Vaccine: ' + m.vaccination.vaccineName + ' (Given: ' + formatDisplayDate(m.vaccination.vaccinatedDate) + ', Next: ' + formatDisplayDate(m.vaccination.nextDueDate) + ')';
+          }
           if (m.calf) {
             mLine += ' | Calf: ' + m.calf.calfId + ' (' + m.calf.gender + ', ' + (m.calf.weight ? m.calf.weight + ' kg, ' : '') + m.calf.health + ')';
           }
@@ -1877,7 +1972,8 @@
         lines.push(includeOld ? 'No sensor logs found for ' + targetId + '.' : 'No new sensor reading saved for ' + targetId + '.');
       } else {
         sSource.forEach(s => {
-          lines.push('• Temp: ' + s.temp + ' °C | Water: ' + s.water + ' L | Activity: ' + s.feed + ' [' + s.time + ']');
+          const feverFlag = parseFloat(s.temp) > 39.5 ? ' [HIGH FEVER ALERT]' : '';
+          lines.push('• Temp: ' + s.temp + ' °C' + feverFlag + ' | Water: ' + s.water + ' L | Activity: ' + s.feed + ' [' + s.time + ']');
         });
       }
 
@@ -1914,9 +2010,6 @@
       window.open(waUrl, '_blank');
     });
 
-    // ==========================================
-    // SEPARATE ANIMAL AGE INSIDE MEDICAL HISTORY (SAVE ONCE, EDIT ONLY WHEN NEEDED)
-    // ==========================================
     const medAgeCattleBadge = document.getElementById('med-age-cattle-badge');
     const medAgeStatusPill = document.getElementById('med-age-status-pill');
     const medAgeEntryPanel = document.getElementById('med-age-entry-panel');
@@ -1997,9 +2090,6 @@
       syncAgeUIForCattleId(idKey);
     });
 
-    // ==========================================
-    // INSURANCE YES / NO INSIDE MEDICAL SECTION (LOCK ONCE CHOSEN, CHANGE ANYTIME)
-    // ==========================================
     const medInsCattleBadge = document.getElementById('med-ins-cattle-badge');
     const medInsStatusPill = document.getElementById('med-ins-status-pill');
     const medInsPromptText = document.getElementById('med-ins-prompt-text');
@@ -2148,18 +2238,16 @@
       syncInsuranceUIForCattleId(idKey);
     });
 
-    // ==========================================
-    // MEDICAL SECTION YES / NO + CALF TOGGLE
-    // ==========================================
     const medYesBtn = document.getElementById('med-yes-btn');
     const medNoBtn = document.getElementById('med-no-btn');
     const medicalContent = document.getElementById('medical-content');
 
-    medYesBtn.addEventListener('click', function() {
+    medYesBtn.addEventListener('click', async function() {
       medicalContent.style.display = 'block';
       triggerMagicReveal(medicalContent);
       medYesBtn.classList.add('active-choice');
       medNoBtn.classList.remove('active-choice');
+      await pullFromCloud(false, true);
       syncAgeUIForCattleId(medCattleIdInput.value);
       syncInsuranceUIForCattleId(medCattleIdInput.value);
       renderRecentMedical();
@@ -2194,9 +2282,6 @@
       updateMedicalPreview();
     });
 
-    // ==========================================
-    // 1. CATTLE & MILK DATA
-    // ==========================================
     const dataForm = document.getElementById('data-form');
     const cattleIdInput = document.getElementById('cattle-id');
     const cattleTypeInput = document.getElementById('cattle-type');
@@ -2222,7 +2307,7 @@
 
       const recentItem = latestRecentCattleById[targetId];
       if (!recentItem) {
-        cattleRecentContainer.innerHTML = 'No data added yet for <b>' + targetId + '</b> in this session. Choose <b>Yes</b> below if you want to open its past history.';
+        cattleRecentContainer.innerHTML = 'No data added yet for <b>' + targetId + '</b> in this session. Choose <b>Yes</b> below if you want to open its full history.';
         return;
       }
 
@@ -2269,12 +2354,13 @@
       });
     }
 
-    cattleHistYesBtn.addEventListener('click', function() {
+    cattleHistYesBtn.addEventListener('click', async function() {
       showCattleHistory = true;
       cattleHistoryPanel.style.display = 'block';
       triggerMagicReveal(cattleHistoryPanel);
       cattleHistYesBtn.classList.add('active-choice');
       cattleHistNoBtn.classList.remove('active-choice');
+      await pullFromCloud(false, true);
       renderCattleRecords();
     });
 
@@ -2358,6 +2444,7 @@
       sessionNewCattle.unshift(newRecord);
       latestRecentCattleById[idKey] = newRecord;
       saveAllLocal();
+      updateOfficerSummary();
 
       renderRecentCattle();
       triggerMagicReveal(document.getElementById('cattle-recent-box'));
@@ -2389,9 +2476,6 @@
       if (showCattleHistory) renderCattleRecords();
     });
 
-    // ==========================================
-    // 2. MEDICAL HISTORY + MEDICINE / ROUTE / TREATMENT + CALF REPORT
-    // ==========================================
     const medicalForm = document.getElementById('medical-form');
     const medCattleIdInput = document.getElementById('med-cattle-id');
     const checkupDateInput = document.getElementById('checkup-date');
@@ -2402,6 +2486,10 @@
     const doctorNameInput = document.getElementById('doctor-name');
     const doctorPhoneInput = document.getElementById('doctor-phone');
     const hospitalNameInput = document.getElementById('hospital-name');
+
+    const vaccineNameInput = document.getElementById('vaccine-name');
+    const vaccineDateInput = document.getElementById('vaccine-date');
+    const nextVaccineDateInput = document.getElementById('next-vaccine-date');
 
     const calfIdInput = document.getElementById('calf-id');
     const calfGenderInput = document.getElementById('calf-gender');
@@ -2434,6 +2522,9 @@
         return;
       }
 
+      const vaxTxt = (recentMed.vaccination && recentMed.vaccination.vaccineName)
+        ? ' | Vaccine: <b>' + recentMed.vaccination.vaccineName + '</b> (Next: ' + formatDisplayDate(recentMed.vaccination.nextDueDate) + ')'
+        : '';
       const calfTxt = recentMed.calf
         ? ' | Calf: <b>' + recentMed.calf.calfId + '</b> (' + recentMed.calf.gender + ')'
         : '';
@@ -2441,7 +2532,7 @@
       medRecentContainer.innerHTML =
         '<strong>Patient: ' + recentMed.cattleId + '</strong> | Condition: <b>' + recentMed.disease + '</b> | ' +
         'Medicine: <b>' + recentMed.medicineGiven + '</b> (' + recentMed.howAdministered + ') | ' +
-        'Treatment: <b>' + recentMed.treatment + '</b>' + calfTxt;
+        'Treatment: <b>' + recentMed.treatment + '</b>' + vaxTxt + calfTxt;
     }
 
     function renderMedicalRecords() {
@@ -2464,6 +2555,15 @@
       }
 
       filtered.forEach(item => {
+        const vaxHtml = (item.vaccination && item.vaccination.vaccineName)
+          ? '<div class="calf-detail-card" style="background:#eef7e6;border-color:#aed581;">' +
+            '<strong>Vaccination Record</strong> <span class="calf-report-badge">VACCINATED</span><br>' +
+            'Vaccine: <b>' + item.vaccination.vaccineName + '</b> | ' +
+            'Given Date: <b>' + formatDisplayDate(item.vaccination.vaccinatedDate) + '</b> | ' +
+            'Next Due: <b>' + formatDisplayDate(item.vaccination.nextDueDate) + '</b>' +
+            '</div>'
+          : '';
+
         const calfSectionHtml = item.calf
           ? '<div class="calf-detail-card">' +
             '<strong>Calf / Offspring Birth Report</strong> <span class="calf-report-badge">CALF BORN</span><br>' +
@@ -2490,17 +2590,19 @@
           '<span class="date-tag">Doctor Visit / Checkup Date: ' + formatDisplayDate(item.checkupDate) + '</span> ' +
           '<small>(Saved on: ' + item.savedAt + ')</small>' +
           '</div>' +
+          vaxHtml +
           calfSectionHtml;
         medicalRecordsContainer.appendChild(div);
       });
     }
 
-    medHistYesBtn.addEventListener('click', function() {
+    medHistYesBtn.addEventListener('click', async function() {
       showMedHistory = true;
       medHistoryPanel.style.display = 'block';
       triggerMagicReveal(medHistoryPanel);
       medHistYesBtn.classList.add('active-choice');
       medHistNoBtn.classList.remove('active-choice');
+      await pullFromCloud(false, true);
       renderMedicalRecords();
     });
 
@@ -2519,6 +2621,12 @@
       const insSummary = insEntry && insEntry.hasInsurance !== undefined
         ? (insEntry.hasInsurance ? 'Insurance: YES (' + (insEntry.provider || 'Active') + ')' : 'Insurance: NO')
         : 'Insurance: Not Selected';
+
+      const vaxPreviewLine = vaccineNameInput.value.trim()
+        ? '<br><span style="color:#1b5e20;font-weight:700;">Vaccination:</span> <b>' + vaccineNameInput.value.trim() +
+          '</b> | Given: <b>' + formatDisplayDate(vaccineDateInput.value) +
+          '</b> | Next Due: <b>' + formatDisplayDate(nextVaccineDateInput.value) + '</b>'
+        : '';
 
       const calfPreviewLine = hasCalfBorn
         ? '<br><span style="color:#33691e;font-weight:700;">Separate Calf Birth Report:</span> ' +
@@ -2541,6 +2649,7 @@
         'Treatment Given: <b>' + (treatmentInput.value || '-') + '</b><br>' +
         'Doctor: <b>' + (doctorNameInput.value || '-') + '</b> | Phone: <b>' + (doctorPhoneInput.value || '-') + '</b> | ' +
         'Hospital: <b>' + (hospitalNameInput.value || '-') + '</b>' +
+        vaxPreviewLine +
         calfPreviewLine;
     }
 
@@ -2558,6 +2667,7 @@
     [
       checkupDateInput, diseaseInput, medicineGivenInput, howAdministeredInput, treatmentInput,
       doctorNameInput, doctorPhoneInput, hospitalNameInput,
+      vaccineNameInput, vaccineDateInput, nextVaccineDateInput,
       calfIdInput, calfGenderInput, calfBirthDateInput, calfWeightInput, calfHealthInput, calfNotesInput
     ].forEach(el => {
       el.addEventListener('input', updateMedicalPreview);
@@ -2572,13 +2682,21 @@
     medicalForm.addEventListener('submit', async function(e) {
       e.preventDefault();
       const idKey = normalizeId(medCattleIdInput.value);
-      const onceKey = `MED|${idKey}|${checkupDateInput.value}|${diseaseInput.value.trim().toUpperCase()}|${medicineGivenInput.value.trim().toUpperCase()}|${calfIdInput.value.trim().toUpperCase()}`;
+      const onceKey = `MED|${idKey}|${checkupDateInput.value}|${diseaseInput.value.trim().toUpperCase()}|${medicineGivenInput.value.trim().toUpperCase()}|${vaccineNameInput.value.trim().toUpperCase()}|${calfIdInput.value.trim().toUpperCase()}`;
 
       if (savedKeysInThisPageLoad.has(onceKey)) {
         showToast('medical-dup-toast');
         return;
       }
       savedKeysInThisPageLoad.add(onceKey);
+
+      const vaxData = vaccineNameInput.value.trim()
+        ? {
+            vaccineName: vaccineNameInput.value.trim(),
+            vaccinatedDate: vaccineDateInput.value,
+            nextDueDate: nextVaccineDateInput.value
+          }
+        : null;
 
       const calfData = hasCalfBorn
         ? {
@@ -2601,6 +2719,7 @@
         doctor: doctorNameInput.value.trim(),
         phone: doctorPhoneInput.value.trim(),
         hospital: hospitalNameInput.value.trim(),
+        vaccination: vaxData,
         calf: calfData,
         savedAt: new Date().toLocaleString()
       };
@@ -2608,6 +2727,7 @@
       sessionNewMedical.unshift(newMed);
       latestRecentMedById[idKey] = newMed;
       saveAllLocal();
+      updateOfficerSummary();
 
       renderRecentMedical();
       triggerMagicReveal(document.getElementById('med-recent-box'));
@@ -2624,6 +2744,9 @@
       medicineGivenInput.value = '';
       howAdministeredInput.value = '';
       treatmentInput.value = '';
+      vaccineNameInput.value = '';
+      vaccineDateInput.value = todayISO;
+      nextVaccineDateInput.value = todayISO;
       calfIdInput.value = '';
       calfBirthDateInput.value = todayISO;
       calfWeightInput.value = '';
@@ -2634,9 +2757,6 @@
       if (showMedHistory) renderMedicalRecords();
     });
 
-    // ==========================================
-    // 3. AUTOMATIC SENSOR TRACKING
-    // ==========================================
     let sensorAutoSync = true;
     let currentWater = 32.0;
     let currentTemp = 38.5;
@@ -2663,8 +2783,10 @@
         return;
       }
 
+      const feverBadge = parseFloat(recentS.temp) > 39.5 ? ' <b style="color:#b71c1c;">[HIGH FEVER ALERT]</b>' : '';
+
       sensorRecentContainer.innerHTML =
-        '<strong>Cattle: ' + recentS.cattleId + '</strong> | Temp: <b>' + recentS.temp + ' °C</b> | ' +
+        '<strong>Cattle: ' + recentS.cattleId + '</strong> | Temp: <b>' + recentS.temp + ' °C</b>' + feverBadge + ' | ' +
         'Water: <b>' + recentS.water + ' L</b> | Activity: <b>' + recentS.feed + '</b> <small>(' + recentS.time + ')</small>';
     }
 
@@ -2694,12 +2816,13 @@
       ).join('');
     }
 
-    sensorHistYesBtn.addEventListener('click', function() {
+    sensorHistYesBtn.addEventListener('click', async function() {
       showSensorHistory = true;
       sensorHistoryPanel.style.display = 'block';
       triggerMagicReveal(sensorHistoryPanel);
       sensorHistYesBtn.classList.add('active-choice');
       sensorHistNoBtn.classList.remove('active-choice');
+      await pullFromCloud(false, true);
       renderSensorLogs();
     });
 
@@ -2800,6 +2923,7 @@
       sessionNewSensors.unshift(newSensorEntry);
       latestRecentSensorById[idKey] = newSensorEntry;
       saveAllLocal();
+      updateOfficerSummary();
 
       renderRecentSensor();
       triggerMagicReveal(document.getElementById('sensor-recent-box'));
@@ -2839,9 +2963,6 @@
       }
     });
 
-    // ==========================================
-    // 4. LIVE GPS LOCATION TRACKING + RECENT ONLY + ASK BEFORE OPENING HISTORY
-    // ==========================================
     let watchId = null;
     const locRecentContainer = document.getElementById('loc-recent-container');
     const locationHistorySection = document.getElementById('location-history-section');
@@ -2878,12 +2999,13 @@
       ).join('');
     }
 
-    locHistYesBtn.addEventListener('click', function() {
+    locHistYesBtn.addEventListener('click', async function() {
       showLocationHistory = true;
       locationHistorySection.style.display = 'block';
       triggerMagicReveal(locationHistorySection);
       locHistYesBtn.classList.add('active-choice');
       locHistNoBtn.classList.remove('active-choice');
+      await pullFromCloud(false, true);
       renderLocationHistory();
     });
 
@@ -3059,9 +3181,6 @@
       }
     });
 
-    // ==========================================
-    // 5. NEARBY VETERINARY HOSPITALS + RECENT ONLY + ASK BEFORE OPENING HISTORY
-    // ==========================================
     const hospRecentContainer = document.getElementById('hosp-recent-container');
     const hospitalHistorySection = document.getElementById('hospital-history-section');
     const hospHistYesBtn = document.getElementById('hosp-hist-yes-btn');
@@ -3096,12 +3215,13 @@
       ).join('');
     }
 
-    hospHistYesBtn.addEventListener('click', function() {
+    hospHistYesBtn.addEventListener('click', async function() {
       showHospitalHistory = true;
       hospitalHistorySection.style.display = 'block';
       triggerMagicReveal(hospitalHistorySection);
       hospHistYesBtn.classList.add('active-choice');
       hospHistNoBtn.classList.remove('active-choice');
+      await pullFromCloud(false, true);
       renderHospitalHistory();
     });
 
@@ -3158,10 +3278,11 @@
       }
     });
 
+    updateOfficerSummary();
     refreshWaDraftOnly();
 
     if (cloudConfig.binId && cloudConfig.apiKey) {
-      pullFromCloud(false);
+      pullFromCloud(false, false);
     }
   </script>
 </body>
